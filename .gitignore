@@ -1,0 +1,6 @@
+.env
+jobs.db
+logs/
+
+# IGNORE ALL __PYCACHE__ FOLDERS
+__pycache__/

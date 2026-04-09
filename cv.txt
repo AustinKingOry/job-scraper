@@ -1,0 +1,36 @@
+# Paste your CV below. Plain text works best.
+# Delete these comment lines before saving.
+# The more detail you include, the better the AI matching.
+
+FULL NAME
+Job Title / Headline (e.g. Senior Software Engineer | Python & Django)
+Location: Nairobi, Kenya
+Email: you@email.com | Phone: +254 ...
+
+SUMMARY
+2-3 sentences about who you are and what you're looking for.
+
+SKILLS
+Languages   : Python, JavaScript, SQL, ...
+Frameworks  : Django, FastAPI, React, ...
+Tools       : Docker, Git, AWS, ...
+Soft skills : Team leadership, Agile, ...
+
+EXPERIENCE
+
+Job Title — Company Name (Month Year – Month Year)
+- Key achievement or responsibility
+- Key achievement or responsibility
+
+Job Title — Company Name (Month Year – Month Year)
+- Key achievement or responsibility
+
+EDUCATION
+
+Degree, Field — University Name (Year)
+
+PREFERENCES
+- Open to: Full-time, Contract, Remote
+- Preferred industries: Fintech, Health Tech, ...
+- Salary expectation: KES X – Y per month
+- NOT interested in: ...

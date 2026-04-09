@@ -1,0 +1,1064 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>JobRadar — Your Personal Job Feed</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link href="https://fonts.googleapis.com/css2?family=Syne:wght@400;600;700;800&family=DM+Sans:ital,wght@0,300;0,400;0,500;1,300&display=swap" rel="stylesheet" />
+  <style>
+    /* ── Tokens ── */
+    :root {
+      --bg:        #0c0e12;
+      --surface:   #13161d;
+      --surface2:  #1c2029;
+      --border:    #262b36;
+      --border2:   #333a48;
+      --text:      #e8eaf0;
+      --muted:     #7a8299;
+      --accent:    #4fffb0;
+      --accent2:   #38d68f;
+      --warn:      #f5a623;
+      --danger:    #ff5f6d;
+      --info:      #5b9cf6;
+      --radius:    12px;
+      --radius-lg: 20px;
+      --font-head: 'Syne', sans-serif;
+      --font-body: 'DM Sans', sans-serif;
+    }
+
+    *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+    body {
+      background: var(--bg);
+      color: var(--text);
+      font-family: var(--font-body);
+      font-size: 14px;
+      line-height: 1.6;
+      min-height: 100vh;
+    }
+
+    /* ── Layout ── */
+    .shell {
+      display: grid;
+      grid-template-columns: 240px 1fr;
+      grid-template-rows: auto 1fr;
+      min-height: 100vh;
+    }
+
+    /* ── Sidebar ── */
+    .sidebar {
+      grid-row: 1 / -1;
+      background: var(--surface);
+      border-right: 1px solid var(--border);
+      padding: 28px 20px;
+      display: flex;
+      flex-direction: column;
+      gap: 32px;
+      position: sticky;
+      top: 0;
+      height: 100vh;
+      overflow-y: auto;
+    }
+
+    .logo {
+      font-family: var(--font-head);
+      font-size: 22px;
+      font-weight: 800;
+      letter-spacing: -0.5px;
+      display: flex;
+      align-items: center;
+      gap: 10px;
+    }
+    .logo-dot {
+      width: 10px; height: 10px;
+      border-radius: 50%;
+      background: var(--accent);
+      box-shadow: 0 0 12px var(--accent);
+      flex-shrink: 0;
+    }
+
+    .nav-section { display: flex; flex-direction: column; gap: 4px; }
+    .nav-label {
+      font-size: 10px;
+      font-weight: 600;
+      letter-spacing: 1.5px;
+      text-transform: uppercase;
+      color: var(--muted);
+      padding: 0 8px;
+      margin-bottom: 4px;
+    }
+    .nav-btn {
+      display: flex; align-items: center; gap: 10px;
+      padding: 9px 12px;
+      border-radius: 8px;
+      border: none; background: none;
+      color: var(--muted);
+      font-family: var(--font-body);
+      font-size: 13.5px;
+      cursor: pointer;
+      transition: all .15s;
+      text-align: left;
+      width: 100%;
+    }
+    .nav-btn:hover { background: var(--surface2); color: var(--text); }
+    .nav-btn.active { background: rgba(79,255,176,.1); color: var(--accent); }
+    .nav-btn .icon { font-size: 16px; width: 20px; text-align: center; }
+    .nav-count {
+      margin-left: auto;
+      font-size: 11px;
+      background: var(--surface2);
+      padding: 2px 7px;
+      border-radius: 20px;
+      color: var(--muted);
+    }
+    .nav-btn.active .nav-count { background: rgba(79,255,176,.15); color: var(--accent); }
+
+    /* Scrape form in sidebar */
+    .scrape-form { display: flex; flex-direction: column; gap: 8px; }
+    .scrape-form input {
+      background: var(--surface2);
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      color: var(--text);
+      font-family: var(--font-body);
+      font-size: 13px;
+      padding: 9px 12px;
+      outline: none;
+      transition: border-color .15s;
+      width: 100%;
+    }
+    .scrape-form input::placeholder { color: var(--muted); }
+    .scrape-form input:focus { border-color: var(--accent); }
+
+    .btn-primary {
+      background: var(--accent);
+      color: #0c0e12;
+      border: none;
+      border-radius: 8px;
+      font-family: var(--font-head);
+      font-size: 13px;
+      font-weight: 700;
+      padding: 10px 16px;
+      cursor: pointer;
+      transition: all .15s;
+      width: 100%;
+      letter-spacing: .3px;
+    }
+    .btn-primary:hover { background: var(--accent2); transform: translateY(-1px); }
+    .btn-primary:active { transform: translateY(0); }
+    .btn-primary:disabled { opacity: .5; cursor: not-allowed; transform: none; }
+
+    .btn-ghost {
+      background: transparent;
+      border: 1px solid var(--border2);
+      border-radius: 8px;
+      color: var(--muted);
+      font-family: var(--font-body);
+      font-size: 12px;
+      padding: 7px 12px;
+      cursor: pointer;
+      transition: all .15s;
+      width: 100%;
+    }
+    .btn-ghost:hover { border-color: var(--accent); color: var(--accent); }
+
+    .sidebar-footer {
+      margin-top: auto;
+      font-size: 11px;
+      color: var(--muted);
+      border-top: 1px solid var(--border);
+      padding-top: 16px;
+    }
+
+    /* ── Header ── */
+    .topbar {
+      background: var(--surface);
+      border-bottom: 1px solid var(--border);
+      padding: 16px 32px;
+      display: flex;
+      align-items: center;
+      gap: 16px;
+      position: sticky;
+      top: 0;
+      z-index: 10;
+    }
+
+    .topbar-title {
+      font-family: var(--font-head);
+      font-size: 18px;
+      font-weight: 700;
+    }
+
+    .filter-bar {
+      display: flex; align-items: center; gap: 8px;
+      margin-left: auto;
+    }
+    .filter-pill {
+      display: flex; align-items: center; gap: 6px;
+      background: var(--surface2);
+      border: 1px solid var(--border);
+      border-radius: 20px;
+      padding: 5px 12px;
+      font-size: 12.5px;
+      color: var(--muted);
+      cursor: pointer;
+      transition: all .15s;
+    }
+    .filter-pill:hover { border-color: var(--border2); color: var(--text); }
+    .filter-pill.active { border-color: var(--accent); color: var(--accent); background: rgba(79,255,176,.06); }
+
+    .search-box {
+      background: var(--surface2);
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      color: var(--text);
+      font-family: var(--font-body);
+      font-size: 13px;
+      padding: 7px 12px;
+      outline: none;
+      transition: border-color .15s;
+      width: 200px;
+    }
+    .search-box::placeholder { color: var(--muted); }
+    .search-box:focus { border-color: var(--accent); }
+
+    /* ── Stats row ── */
+    .stats-row {
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      gap: 16px;
+      padding: 24px 32px 0;
+    }
+    .stat-card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 18px 20px;
+    }
+    .stat-label { font-size: 11px; text-transform: uppercase; letter-spacing: 1px; color: var(--muted); margin-bottom: 6px; }
+    .stat-value { font-family: var(--font-head); font-size: 28px; font-weight: 800; }
+    .stat-value.green { color: var(--accent); }
+    .stat-value.blue { color: var(--info); }
+    .stat-value.warn { color: var(--warn); }
+
+    /* ── Jobs grid ── */
+    .main-content { padding: 24px 32px 48px; }
+
+    .section-header {
+      display: flex; align-items: center; justify-content: space-between;
+      margin-bottom: 16px;
+    }
+    .section-title {
+      font-family: var(--font-head);
+      font-size: 15px;
+      font-weight: 700;
+    }
+    .jobs-count { font-size: 12px; color: var(--muted); }
+
+    .jobs-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(360px, 1fr));
+      gap: 16px;
+    }
+
+    /* ── Job card ── */
+    .job-card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-lg);
+      padding: 22px;
+      display: flex;
+      flex-direction: column;
+      gap: 14px;
+      transition: border-color .2s, transform .2s;
+      cursor: pointer;
+      position: relative;
+      overflow: hidden;
+    }
+    .job-card::before {
+      content: '';
+      position: absolute;
+      top: 0; left: 0; right: 0;
+      height: 3px;
+      background: var(--score-color, var(--border));
+      border-radius: var(--radius-lg) var(--radius-lg) 0 0;
+      transition: opacity .2s;
+    }
+    .job-card:hover { border-color: var(--border2); transform: translateY(-2px); }
+
+    .card-top { display: flex; align-items: flex-start; gap: 12px; }
+    .company-logo {
+      width: 42px; height: 42px;
+      border-radius: 10px;
+      background: var(--surface2);
+      border: 1px solid var(--border);
+      display: flex; align-items: center; justify-content: center;
+      font-family: var(--font-head);
+      font-size: 16px;
+      font-weight: 800;
+      color: var(--accent);
+      flex-shrink: 0;
+    }
+    .card-title-group { flex: 1; min-width: 0; }
+    .card-title {
+      font-family: var(--font-head);
+      font-size: 15px;
+      font-weight: 700;
+      line-height: 1.3;
+      margin-bottom: 3px;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+    .card-company { font-size: 12.5px; color: var(--muted); }
+
+    .score-badge {
+      display: flex; align-items: center; justify-content: center;
+      width: 44px; height: 44px;
+      border-radius: 10px;
+      background: var(--surface2);
+      border: 1.5px solid var(--score-color, var(--border));
+      flex-shrink: 0;
+      flex-direction: column;
+    }
+    .score-num {
+      font-family: var(--font-head);
+      font-size: 16px;
+      font-weight: 800;
+      color: var(--score-color, var(--muted));
+      line-height: 1;
+    }
+    .score-denom { font-size: 9px; color: var(--muted); }
+
+    .card-meta {
+      display: flex; flex-wrap: wrap; gap: 6px;
+    }
+    .meta-pill {
+      display: flex; align-items: center; gap: 4px;
+      font-size: 11.5px;
+      color: var(--muted);
+      background: var(--surface2);
+      padding: 3px 9px;
+      border-radius: 20px;
+    }
+    .meta-pill.source { color: var(--info); background: rgba(91,156,246,.08); }
+    .meta-pill.salary { color: var(--warn); background: rgba(245,166,35,.08); }
+
+    .card-reason {
+      font-size: 12.5px;
+      color: var(--muted);
+      line-height: 1.55;
+      display: -webkit-box;
+      -webkit-line-clamp: 3;
+      line-clamp: 3;
+      -webkit-box-orient: vertical;
+      overflow: hidden;
+    }
+
+    .card-actions {
+      display: flex; gap: 8px;
+      margin-top: 2px;
+    }
+    .action-btn {
+      flex: 1;
+      background: var(--surface2);
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      color: var(--muted);
+      font-family: var(--font-body);
+      font-size: 12px;
+      padding: 8px 6px;
+      cursor: pointer;
+      transition: all .15s;
+      display: flex; align-items: center; justify-content: center; gap: 5px;
+    }
+    .action-btn:hover { border-color: var(--border2); color: var(--text); }
+    .action-btn.save:hover { border-color: var(--accent); color: var(--accent); background: rgba(79,255,176,.06); }
+    .action-btn.apply:hover { border-color: var(--info); color: var(--info); background: rgba(91,156,246,.06); }
+    .action-btn.dismiss:hover { border-color: var(--danger); color: var(--danger); background: rgba(255,95,109,.06); }
+    .action-btn.active-save { border-color: var(--accent); color: var(--accent); background: rgba(79,255,176,.1); }
+    .action-btn.active-apply { border-color: var(--info); color: var(--info); background: rgba(91,156,246,.1); }
+
+    /* ── Detail drawer ── */
+    .drawer-overlay {
+      display: none;
+      position: fixed; inset: 0;
+      background: rgba(0,0,0,.6);
+      z-index: 100;
+      backdrop-filter: blur(4px);
+    }
+    .drawer-overlay.open { display: block; }
+
+    .drawer {
+      position: fixed;
+      top: 0; right: -520px;
+      width: 520px; height: 100vh;
+      background: var(--surface);
+      border-left: 1px solid var(--border);
+      z-index: 101;
+      overflow-y: auto;
+      transition: right .3s cubic-bezier(.4,0,.2,1);
+      display: flex; flex-direction: column;
+    }
+    .drawer.open { right: 0; }
+
+    .drawer-header {
+      padding: 24px 28px 20px;
+      border-bottom: 1px solid var(--border);
+      position: sticky; top: 0;
+      background: var(--surface);
+      z-index: 1;
+    }
+    .drawer-close {
+      position: absolute; top: 20px; right: 24px;
+      background: var(--surface2);
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      color: var(--muted);
+      width: 32px; height: 32px;
+      display: flex; align-items: center; justify-content: center;
+      cursor: pointer;
+      font-size: 18px;
+      transition: all .15s;
+    }
+    .drawer-close:hover { color: var(--text); border-color: var(--border2); }
+
+    .drawer-title {
+      font-family: var(--font-head);
+      font-size: 20px;
+      font-weight: 800;
+      margin-bottom: 4px;
+      padding-right: 48px;
+    }
+    .drawer-company { font-size: 13px; color: var(--muted); }
+
+    .drawer-body { padding: 24px 28px; display: flex; flex-direction: column; gap: 24px; }
+
+    .drawer-section-title {
+      font-family: var(--font-head);
+      font-size: 12px;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 1px;
+      color: var(--muted);
+      margin-bottom: 10px;
+    }
+
+    .score-row {
+      display: flex; align-items: center; gap: 16px;
+    }
+    .big-score {
+      font-family: var(--font-head);
+      font-size: 52px;
+      font-weight: 800;
+      color: var(--score-color, var(--muted));
+      line-height: 1;
+    }
+    .score-bar-wrap { flex: 1; }
+    .score-bar-bg {
+      height: 6px; background: var(--surface2);
+      border-radius: 3px; overflow: hidden;
+    }
+    .score-bar-fill {
+      height: 100%;
+      background: var(--score-color, var(--muted));
+      border-radius: 3px;
+      transition: width .6s cubic-bezier(.4,0,.2,1);
+    }
+    .score-label { font-size: 12px; color: var(--muted); margin-top: 6px; }
+
+    .reason-text { font-size: 13.5px; line-height: 1.7; color: var(--text); }
+
+    .tips-list { display: flex; flex-direction: column; gap: 10px; }
+    .tip-item {
+      display: flex; gap: 12px; align-items: flex-start;
+      background: var(--surface2);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 12px 14px;
+    }
+    .tip-icon {
+      width: 22px; height: 22px;
+      border-radius: 6px;
+      background: rgba(79,255,176,.12);
+      color: var(--accent);
+      display: flex; align-items: center; justify-content: center;
+      font-size: 12px;
+      flex-shrink: 0;
+      margin-top: 1px;
+    }
+    .tip-text { font-size: 13px; line-height: 1.6; color: var(--text); }
+
+    .drawer-actions {
+      display: flex; gap: 8px;
+      padding: 20px 28px;
+      border-top: 1px solid var(--border);
+      margin-top: auto;
+      position: sticky; bottom: 0;
+      background: var(--surface);
+    }
+    .btn-apply {
+      flex: 1; background: var(--info); color: white;
+      border: none; border-radius: 8px;
+      font-family: var(--font-head); font-size: 13px; font-weight: 700;
+      padding: 11px; cursor: pointer;
+      transition: opacity .15s;
+      text-decoration: none; display: flex; align-items: center; justify-content: center;
+    }
+    .btn-apply:hover { opacity: .85; }
+    .btn-save-drawer {
+      background: var(--surface2); border: 1px solid var(--border);
+      border-radius: 8px; color: var(--muted);
+      font-family: var(--font-body); font-size: 13px;
+      padding: 11px 18px; cursor: pointer;
+      transition: all .15s;
+    }
+    .btn-save-drawer:hover { border-color: var(--accent); color: var(--accent); }
+
+    /* ── Loading / empty states ── */
+    .loading {
+      display: flex; flex-direction: column; align-items: center;
+      justify-content: center; gap: 16px;
+      padding: 80px 0;
+      color: var(--muted);
+    }
+    .spinner {
+      width: 36px; height: 36px;
+      border: 2px solid var(--border2);
+      border-top-color: var(--accent);
+      border-radius: 50%;
+      animation: spin .7s linear infinite;
+    }
+    @keyframes spin { to { transform: rotate(360deg); } }
+
+    .empty {
+      text-align: center; padding: 80px 0; color: var(--muted);
+    }
+    .empty-title { font-family: var(--font-head); font-size: 18px; font-weight: 700; margin-bottom: 8px; color: var(--text); }
+
+    /* ── Toast ── */
+    .toast {
+      position: fixed; bottom: 24px; right: 24px;
+      background: var(--surface2);
+      border: 1px solid var(--border2);
+      border-radius: 10px;
+      padding: 12px 18px;
+      font-size: 13px;
+      z-index: 200;
+      transform: translateY(80px);
+      opacity: 0;
+      transition: all .25s;
+    }
+    .toast.show { transform: translateY(0); opacity: 1; }
+    .toast.success { border-color: var(--accent); color: var(--accent); }
+    .toast.error { border-color: var(--danger); color: var(--danger); }
+
+    /* ── Scraping progress overlay ── */
+    .progress-banner {
+      display: none;
+      background: rgba(79,255,176,.08);
+      border: 1px solid rgba(79,255,176,.2);
+      border-radius: 10px;
+      padding: 12px 16px;
+      font-size: 12.5px;
+      color: var(--accent);
+      align-items: center;
+      gap: 10px;
+      margin-bottom: 16px;
+    }
+    .progress-banner.show { display: flex; }
+    .progress-spinner {
+      width: 14px; height: 14px;
+      border: 1.5px solid rgba(79,255,176,.3);
+      border-top-color: var(--accent);
+      border-radius: 50%;
+      animation: spin .7s linear infinite;
+      flex-shrink: 0;
+    }
+
+    /* ── Responsive ── */
+    @media (max-width: 900px) {
+      .shell { grid-template-columns: 1fr; }
+      .sidebar { display: none; }
+      .stats-row { grid-template-columns: repeat(2, 1fr); }
+      .drawer { width: 100%; right: -100%; }
+    }
+  </style>
+</head>
+<body>
+
+<div class="shell">
+  <!-- ── Sidebar ── -->
+  <aside class="sidebar">
+    <div class="logo">
+      <div class="logo-dot"></div>
+      JobRadar
+    </div>
+
+    <nav class="nav-section">
+      <div class="nav-label">Feed</div>
+      <button class="nav-btn active" onclick="setFilter('all')">
+        <span class="icon">◈</span> All Jobs
+        <span class="nav-count" id="count-all">–</span>
+      </button>
+      <button class="nav-btn" onclick="setFilter('top')">
+        <span class="icon">⬆</span> Top Matches
+        <span class="nav-count" id="count-top">–</span>
+      </button>
+      <button class="nav-btn" onclick="setFilter('saved')">
+        <span class="icon">♡</span> Saved
+        <span class="nav-count" id="count-saved">–</span>
+      </button>
+      <button class="nav-btn" onclick="setFilter('applied')">
+        <span class="icon">✓</span> Applied
+        <span class="nav-count" id="count-applied">–</span>
+      </button>
+    </nav>
+
+    <div class="nav-section">
+      <div class="nav-label">Sources</div>
+      <button class="nav-btn" onclick="setSource('')">
+        <span class="icon">⊞</span> All Sources
+      </button>
+      <button class="nav-btn" onclick="setSource('LinkedIn')">
+        <span class="icon">in</span> LinkedIn
+      </button>
+      <button class="nav-btn" onclick="setSource('Indeed')">
+        <span class="icon">Ⅱ</span> Indeed
+      </button>
+      <button class="nav-btn" onclick="setSource('Brighter Monday')">
+        <span class="icon">☀</span> Brighter Monday
+      </button>
+      <button class="nav-btn" onclick="setSource('MyJobMag')">
+        <span class="icon">◉</span> MyJobMag
+      </button>
+    </div>
+
+    <div class="nav-section">
+      <div class="nav-label">New Search</div>
+      <div class="scrape-form">
+        <input id="kw-input" placeholder="Job title or skill…" value="software engineer" />
+        <input id="loc-input" placeholder="Location" value="Nairobi" />
+        <button class="btn-primary" id="scrape-btn" onclick="triggerScrape()">🔍 Find Jobs</button>
+        <button class="btn-ghost" onclick="triggerMatch()">✦ Score with AI</button>
+      </div>
+    </div>
+
+    <div class="sidebar-footer">
+      API: <span id="api-status" style="color:var(--muted)">checking…</span><br />
+      Last scrape: <span id="last-scrape">–</span>
+    </div>
+  </aside>
+
+  <!-- ── Main ── -->
+  <div style="display: flex; flex-direction: column; min-height: 100vh;">
+    <header class="topbar">
+      <div class="topbar-title" id="view-title">All Jobs</div>
+      <div class="filter-bar">
+        <input class="search-box" placeholder="Search titles…" id="keyword-search" oninput="debounceSearch()" />
+        <button class="filter-pill" id="pill-unscored" onclick="toggleUnscored()">Unscored only</button>
+        <button class="filter-pill active" id="pill-scored" onclick="toggleScored()">Scored first</button>
+      </div>
+    </header>
+
+    <div class="stats-row" id="stats-row">
+      <div class="stat-card"><div class="stat-label">Total Jobs</div><div class="stat-value" id="stat-total">–</div></div>
+      <div class="stat-card"><div class="stat-label">AI Scored</div><div class="stat-value green" id="stat-scored">–</div></div>
+      <div class="stat-card"><div class="stat-label">Saved</div><div class="stat-value blue" id="stat-saved">–</div></div>
+      <div class="stat-card"><div class="stat-label">Applied</div><div class="stat-value warn" id="stat-applied">–</div></div>
+    </div>
+
+    <div class="main-content">
+      <div class="progress-banner" id="progress-banner">
+        <div class="progress-spinner"></div>
+        <span id="progress-text">Scraping jobs…</span>
+      </div>
+
+      <div class="section-header">
+        <div class="section-title" id="section-title">Recent Jobs</div>
+        <div class="jobs-count" id="jobs-count">Loading…</div>
+      </div>
+
+      <div id="jobs-grid" class="jobs-grid">
+        <div class="loading"><div class="spinner"></div><span>Loading jobs…</span></div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- ── Detail Drawer ── -->
+<div class="drawer-overlay" id="overlay" onclick="closeDrawer()"></div>
+<div class="drawer" id="drawer">
+  <div class="drawer-header">
+    <button class="drawer-close" onclick="closeDrawer()">✕</button>
+    <div class="drawer-title" id="d-title">–</div>
+    <div class="drawer-company" id="d-company">–</div>
+  </div>
+  <div class="drawer-body">
+    <div>
+      <div class="drawer-section-title">Match Score</div>
+      <div class="score-row">
+        <div class="big-score" id="d-score">–</div>
+        <div class="score-bar-wrap">
+          <div class="score-bar-bg"><div class="score-bar-fill" id="d-bar" style="width:0%"></div></div>
+          <div class="score-label" id="d-score-label">Not yet scored</div>
+        </div>
+      </div>
+    </div>
+
+    <div id="d-meta-row" class="card-meta" style="flex-wrap:wrap;gap:8px;"></div>
+
+    <div id="d-reason-section">
+      <div class="drawer-section-title">Why it fits</div>
+      <div class="reason-text" id="d-reason">–</div>
+    </div>
+
+    <div id="d-tips-section">
+      <div class="drawer-section-title">Application tips</div>
+      <div class="tips-list" id="d-tips"></div>
+    </div>
+  </div>
+  <div class="drawer-actions">
+    <a class="btn-apply" id="d-apply-link" href="#" target="_blank">Open & Apply ↗</a>
+    <button class="btn-save-drawer" id="d-save-btn" onclick="drawerSave()">♡ Save</button>
+    <button class="btn-save-drawer" onclick="drawerDismiss()" style="color:var(--danger);border-color:transparent;">Dismiss</button>
+  </div>
+</div>
+
+<div class="toast" id="toast"></div>
+
+<script>
+  const API = 'http://localhost:8000';
+  let allJobs = [];
+  let currentFilter = 'all';
+  let currentSource = '';
+  let showUnscoredOnly = false;
+  let scoredFirst = true;
+  let searchDebounce = null;
+  let activeJobId = null;
+
+  // ── Score color helper ───────────────────────────────────────────────
+  function scoreColor(s) {
+    if (s == null) return 'var(--muted)';
+    if (s >= 7.5) return 'var(--accent)';
+    if (s >= 5)   return 'var(--warn)';
+    return 'var(--danger)';
+  }
+
+  function scoreLabel(s) {
+    if (s == null) return 'Not scored yet';
+    if (s >= 8)   return 'Excellent match';
+    if (s >= 6.5) return 'Good match';
+    if (s >= 5)   return 'Moderate fit';
+    return 'Weak match';
+  }
+
+  // ── API calls ────────────────────────────────────────────────────────
+  async function fetchStats() {
+    try {
+      const r = await fetch(`${API}/stats`);
+      console.log('Stats response:', r);
+      const d = await r.json();
+      document.getElementById('stat-total').textContent   = d.total_jobs;
+      document.getElementById('stat-scored').textContent  = d.scored_jobs;
+      document.getElementById('stat-saved').textContent   = d.saved_jobs;
+      document.getElementById('stat-applied').textContent = d.applied_jobs;
+      document.getElementById('count-all').textContent    = d.total_jobs;
+      document.getElementById('count-saved').textContent  = d.saved_jobs;
+      document.getElementById('count-applied').textContent= d.applied_jobs;
+      document.getElementById('api-status').textContent   = '● online';
+      document.getElementById('api-status').style.color  = 'var(--accent)';
+    } catch {
+      document.getElementById('api-status').textContent = '● offline';
+      document.getElementById('api-status').style.color = 'var(--danger)';
+    }
+  }
+
+  async function fetchJobs() {
+    const grid = document.getElementById('jobs-grid');
+    grid.innerHTML = '<div class="loading"><div class="spinner"></div><span>Loading…</span></div>';
+
+    const params = new URLSearchParams({ limit: 100 });
+    if (currentSource) params.set('source', currentSource);
+    if (currentFilter === 'saved')   params.set('saved', 'true');
+    if (currentFilter === 'applied') params.set('applied', 'true');
+    if (currentFilter === 'top')     params.set('min_score', '7');
+    const kw = document.getElementById('keyword-search').value.trim();
+    if (kw) params.set('keyword', kw);
+
+    try {
+      const r = await fetch(`${API}/jobs?${params}`);
+      allJobs = await r.json();
+      renderJobs();
+    } catch {
+      grid.innerHTML = '<div class="empty"><div class="empty-title">Can\'t reach API</div><p>Make sure uvicorn is running on port 8000.</p></div>';
+    }
+  }
+
+  function renderJobs() {
+    let jobs = [...allJobs];
+    if (showUnscoredOnly) jobs = jobs.filter(j => j.match_score == null);
+    if (scoredFirst) jobs.sort((a,b) => (b.match_score ?? -1) - (a.match_score ?? -1));
+
+    const grid = document.getElementById('jobs-grid');
+    document.getElementById('jobs-count').textContent = `${jobs.length} jobs`;
+    document.getElementById('count-top').textContent = allJobs.filter(j => (j.match_score ?? 0) >= 7).length;
+
+    if (!jobs.length) {
+      grid.innerHTML = '<div class="empty"><div class="empty-title">No jobs here yet</div><p>Try running a scrape from the sidebar.</p></div>';
+      return;
+    }
+
+    grid.innerHTML = jobs.map(job => jobCard(job)).join('');
+  }
+
+  function jobCard(job) {
+    const score = job.match_score;
+    const color = scoreColor(score);
+    const initials = (job.company || '?').split(' ').map(w => w[0]).join('').slice(0,2).toUpperCase();
+    const scoreDisplay = score != null ? score.toFixed(1) : '–';
+
+    const savedClass  = job.is_saved    ? 'active-save'  : 'save';
+    const appliedClass = job.is_applied ? 'active-apply' : 'apply';
+
+    return `
+    <div class="job-card" style="--score-color: ${color}" onclick="openDrawer(${job.id})">
+      <div class="card-top">
+        <div class="company-logo">${initials}</div>
+        <div class="card-title-group">
+          <div class="card-title">${esc(job.title)}</div>
+          <div class="card-company">${esc(job.company || 'Unknown company')}</div>
+        </div>
+        <div class="score-badge" style="--score-color:${color}">
+          <div class="score-num">${scoreDisplay}</div>
+          <div class="score-denom">/10</div>
+        </div>
+      </div>
+      <div class="card-meta">
+        <span class="meta-pill">📍 ${esc(job.location || 'Unknown')}</span>
+        <span class="meta-pill source">${esc(job.source)}</span>
+        ${job.salary ? `<span class="meta-pill salary">💰 ${esc(job.salary)}</span>` : ''}
+        ${job.job_type ? `<span class="meta-pill">${esc(job.job_type)}</span>` : ''}
+      </div>
+      ${job.match_reason ? `<div class="card-reason">${esc(job.match_reason.split('APPLICATION TIPS')[0].trim())}</div>` : ''}
+      <div class="card-actions" onclick="event.stopPropagation()">
+        <button class="action-btn ${savedClass}" id="save-${job.id}" onclick="toggleAction(${job.id},'save')">
+          ${job.is_saved ? '♥' : '♡'} ${job.is_saved ? 'Saved' : 'Save'}
+        </button>
+        <button class="action-btn ${appliedClass}" id="apply-${job.id}" onclick="toggleAction(${job.id},'apply')">
+          ${job.is_applied ? '✓ Applied' : '↗ Applied'}
+        </button>
+        <button class="action-btn dismiss" onclick="toggleAction(${job.id},'dismiss')">✕</button>
+      </div>
+    </div>`;
+  }
+
+  // ── Drawer ───────────────────────────────────────────────────────────
+  function openDrawer(id) {
+    const job = allJobs.find(j => j.id === id);
+    if (!job) return;
+    activeJobId = id;
+
+    const score  = job.match_score;
+    const color  = scoreColor(score);
+    const [reason, tipsRaw] = (job.match_reason || '').split('APPLICATION TIPS:');
+    const tips = (tipsRaw || '').split('\n').map(t => t.replace(/^•\s*/, '').trim()).filter(Boolean);
+
+    document.getElementById('d-title').textContent   = job.title;
+    document.getElementById('d-company').textContent = `${job.company || '?'} · ${job.location || '?'} · ${job.source}`;
+    document.getElementById('d-apply-link').href     = job.url;
+
+    // Score
+    const scoreEl = document.getElementById('d-score');
+    scoreEl.textContent = score != null ? score.toFixed(1) : '–';
+    scoreEl.style.setProperty('--score-color', color);
+    document.getElementById('d-bar').style.width = score != null ? `${score * 10}%` : '0%';
+    document.getElementById('d-bar').style.background = color;
+    document.getElementById('d-score-label').textContent = scoreLabel(score);
+
+    // Meta pills
+    document.getElementById('d-meta-row').innerHTML = `
+      <span class="meta-pill source">${esc(job.source)}</span>
+      <span class="meta-pill">📍 ${esc(job.location || '?')}</span>
+      ${job.salary   ? `<span class="meta-pill salary">💰 ${esc(job.salary)}</span>` : ''}
+      ${job.job_type ? `<span class="meta-pill">${esc(job.job_type)}</span>` : ''}
+      ${job.posted_at ? `<span class="meta-pill">🕐 ${esc(job.posted_at)}</span>` : ''}
+    `;
+
+    // Reason
+    document.getElementById('d-reason').textContent = reason?.trim() || 'No analysis yet. Click "Score with AI" to generate.';
+
+    // Tips
+    const tipsEl = document.getElementById('d-tips');
+    if (tips.length) {
+      tipsEl.innerHTML = tips.map(t => `
+        <div class="tip-item">
+          <div class="tip-icon">✦</div>
+          <div class="tip-text">${esc(t)}</div>
+        </div>`).join('');
+      document.getElementById('d-tips-section').style.display = '';
+    } else {
+      document.getElementById('d-tips-section').style.display = 'none';
+    }
+
+    // Save button state
+    const saveBtn = document.getElementById('d-save-btn');
+    saveBtn.textContent = job.is_saved ? '♥ Saved' : '♡ Save';
+
+    document.getElementById('overlay').classList.add('open');
+    document.getElementById('drawer').classList.add('open');
+  }
+
+  function closeDrawer() {
+    document.getElementById('overlay').classList.remove('open');
+    document.getElementById('drawer').classList.remove('open');
+    activeJobId = null;
+  }
+
+  async function drawerSave() {
+    if (!activeJobId) return;
+    const job = allJobs.find(j => j.id === activeJobId);
+    await toggleAction(activeJobId, 'save', true);
+    document.getElementById('d-save-btn').textContent = job?.is_saved ? '♡ Save' : '♥ Saved';
+  }
+
+  async function drawerDismiss() {
+    if (!activeJobId) return;
+    await toggleAction(activeJobId, 'dismiss', true);
+    closeDrawer();
+  }
+
+  // ── Actions ──────────────────────────────────────────────────────────
+  async function toggleAction(id, action, skipRender = false) {
+    const job = allJobs.find(j => j.id === id);
+    if (!job) return;
+
+    let body = {};
+    if (action === 'save')    body = { is_saved:    !job.is_saved };
+    if (action === 'apply')   body = { is_applied:  !job.is_applied };
+    if (action === 'dismiss') body = { is_dismissed: true };
+
+    try {
+      const r = await fetch(`${API}/jobs/${id}`, {
+        method: 'PATCH',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify(body),
+      });
+      const updated = await r.json();
+      Object.assign(job, updated);
+
+      if (action === 'dismiss') {
+        allJobs = allJobs.filter(j => j.id !== id);
+        showToast('Job dismissed', 'success');
+      } else {
+        showToast(action === 'save' ? (job.is_saved ? 'Saved ♥' : 'Unsaved') : 'Marked as applied', 'success');
+      }
+      if (!skipRender) renderJobs();
+      fetchStats();
+    } catch {
+      showToast('API error — is the server running?', 'error');
+    }
+  }
+
+  // ── Scrape + Match ───────────────────────────────────────────────────
+  async function triggerScrape() {
+    const keywords = document.getElementById('kw-input').value.trim();
+    const location = document.getElementById('loc-input').value.trim();
+    if (!keywords) return;
+
+    setBanner(true, `Scraping "${keywords}" in ${location || 'Nairobi'}…`);
+    document.getElementById('scrape-btn').disabled = true;
+
+    try {
+      await fetch(`${API}/scrape`, {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ keywords, location: location || 'Nairobi' }),
+      });
+      showToast('Scrape started — results appear shortly', 'success');
+      document.getElementById('last-scrape').textContent = new Date().toLocaleTimeString();
+      // Poll for new jobs
+      setTimeout(() => { fetchJobs(); fetchStats(); setBanner(false); }, 8000);
+      setTimeout(() => { fetchJobs(); fetchStats(); }, 20000);
+      setTimeout(() => { fetchJobs(); fetchStats(); document.getElementById('scrape-btn').disabled = false; }, 60000);
+    } catch {
+      showToast('Could not reach API', 'error');
+      setBanner(false);
+      document.getElementById('scrape-btn').disabled = false;
+    }
+  }
+
+  async function triggerMatch() {
+    setBanner(true, 'Scoring jobs with AI…');
+    try {
+      await fetch(`${API}/match`, { method: 'POST' });
+      showToast('AI matching started — scores appear shortly', 'success');
+      setTimeout(() => { fetchJobs(); fetchStats(); setBanner(false); }, 15000);
+      setTimeout(() => { fetchJobs(); fetchStats(); }, 40000);
+    } catch {
+      showToast('Could not reach API', 'error');
+      setBanner(false);
+    }
+  }
+
+  // ── Filters ──────────────────────────────────────────────────────────
+  function setFilter(f) {
+    currentFilter = f;
+    document.querySelectorAll('.nav-btn').forEach(b => b.classList.remove('active'));
+    event.currentTarget.classList.add('active');
+    const titles = { all: 'All Jobs', top: 'Top Matches', saved: 'Saved Jobs', applied: 'Applied Jobs' };
+    document.getElementById('view-title').textContent  = titles[f] || 'Jobs';
+    document.getElementById('section-title').textContent = titles[f] || 'Jobs';
+    fetchJobs();
+  }
+
+  function setSource(s) {
+    currentSource = s;
+    document.querySelectorAll('.nav-section:last-of-type .nav-btn').forEach(b => b.classList.remove('active'));
+    event.currentTarget.classList.add('active');
+    fetchJobs();
+  }
+
+  function toggleUnscored() {
+    showUnscoredOnly = !showUnscoredOnly;
+    document.getElementById('pill-unscored').classList.toggle('active', showUnscoredOnly);
+    renderJobs();
+  }
+
+  function toggleScored() {
+    scoredFirst = !scoredFirst;
+    document.getElementById('pill-scored').classList.toggle('active', scoredFirst);
+    renderJobs();
+  }
+
+  function debounceSearch() {
+    clearTimeout(searchDebounce);
+    searchDebounce = setTimeout(fetchJobs, 400);
+  }
+
+  // ── Helpers ──────────────────────────────────────────────────────────
+  function setBanner(show, text = '') {
+    const b = document.getElementById('progress-banner');
+    b.classList.toggle('show', show);
+    if (text) document.getElementById('progress-text').textContent = text;
+  }
+
+  function showToast(msg, type = '') {
+    const t = document.getElementById('toast');
+    t.textContent = msg;
+    t.className = `toast ${type} show`;
+    setTimeout(() => t.classList.remove('show'), 3000);
+  }
+
+  function esc(str) {
+    return String(str || '').replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;');
+  }
+
+  // ── Init ─────────────────────────────────────────────────────────────
+  fetchStats();
+  fetchJobs();
+  setInterval(fetchStats, 30000);
+</script>
+</body>
+</html>
