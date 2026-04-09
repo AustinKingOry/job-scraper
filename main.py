@@ -10,7 +10,7 @@ API docs available at: http://localhost:8000/docs
 from datetime import datetime
 from typing import Optional
 
-from fastapi import FastAPI, Depends, HTTPException, BackgroundTasks, Query
+from fastapi import FastAPI, Depends, HTTPException, BackgroundTasks, Query, UploadFile, File, Form
 from fastapi.middleware.cors import CORSMiddleware
 from sqlalchemy.orm import Session
 from sqlalchemy import func
@@ -24,7 +24,7 @@ from contextlib import asynccontextmanager
 
 from scrapers import run_all, run_selected, Job
 from matcher import score_unscored_jobs, rescore_job_by_id
-from cv_loader import cv_preview
+from cv_loader import cv_preview, cv_status, save_cv_text, save_cv_from_pdf
 from scheduler import create_scheduler
 
 
@@ -283,6 +283,47 @@ def list_searches(db: Session = Depends(get_db), limit: int = 20):
         .limit(limit)
         .all()
     )
+
+
+# ── CV management ─────────────────────────────────────────────────────────────
+
+@app.get("/cv")
+def get_cv_status():
+    """Return current CV status — whether one is loaded, char count, preview."""
+    return cv_status()
+
+
+@app.post("/cv/text")
+async def upload_cv_text(text: str = Form(...)):
+    """Save CV from pasted plain text."""
+    try:
+        char_count = save_cv_text(text)
+        return {"ok": True, "chars": char_count, "message": f"CV saved ({char_count} characters)."}
+    except ValueError as e:
+        raise HTTPException(status_code=400, detail=str(e))
+
+
+@app.post("/cv/pdf")
+async def upload_cv_pdf(file: UploadFile = File(...)):
+    """Upload a PDF CV — text is extracted and saved to cv.txt."""
+    if not file.filename.lower().endswith(".pdf"):
+        raise HTTPException(status_code=400, detail="Only PDF files are accepted.")
+    try:
+        pdf_bytes = await file.read()
+        result = save_cv_from_pdf(pdf_bytes)
+        return {
+            "ok": True,
+            "chars": result["chars"],
+            "preview": result["preview"],
+            "message": f"PDF parsed and saved ({result['chars']} characters extracted).",
+        }
+    except ImportError as e:
+        raise HTTPException(status_code=500, detail=str(e))
+    except ValueError as e:
+        raise HTTPException(status_code=422, detail=str(e))
+    except Exception as e:
+        raise HTTPException(status_code=500, detail=f"PDF extraction failed: {e}")
+
 
 # ── Scheduler control ─────────────────────────────────────────────────────────
 

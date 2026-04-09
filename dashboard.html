@@ -351,7 +351,6 @@
       line-height: 1.55;
       display: -webkit-box;
       -webkit-line-clamp: 3;
-      line-clamp: 3;
       -webkit-box-orient: vertical;
       overflow: hidden;
     }
@@ -584,6 +583,71 @@
       .stats-row { grid-template-columns: repeat(2, 1fr); }
       .drawer { width: 100%; right: -100%; }
     }
+
+    /* ── CV modal ── */
+    .modal-backdrop {
+      display: none; position: fixed; inset: 0;
+      background: rgba(0,0,0,.65); z-index: 200;
+      backdrop-filter: blur(6px);
+      align-items: center; justify-content: center;
+    }
+    .modal-backdrop.open { display: flex; }
+    .modal {
+      background: var(--surface);
+      border: 1px solid var(--border2);
+      border-radius: var(--radius-lg);
+      width: 540px; max-width: 95vw;
+      padding: 32px;
+      display: flex; flex-direction: column; gap: 20px;
+    }
+    .modal-title {
+      font-family: var(--font-head); font-size: 20px; font-weight: 800;
+    }
+    .tab-row { display: flex; gap: 4px; background: var(--surface2); padding: 4px; border-radius: 8px; }
+    .tab-btn {
+      flex: 1; padding: 8px; border: none; border-radius: 6px;
+      font-family: var(--font-body); font-size: 13px;
+      background: transparent; color: var(--muted); cursor: pointer; transition: all .15s;
+    }
+    .tab-btn.active { background: var(--surface); color: var(--text); }
+    .tab-panel { display: none; flex-direction: column; gap: 12px; }
+    .tab-panel.active { display: flex; }
+    .drop-zone {
+      border: 2px dashed var(--border2);
+      border-radius: var(--radius);
+      padding: 36px 24px;
+      text-align: center;
+      cursor: pointer;
+      transition: all .2s;
+      color: var(--muted);
+      font-size: 13px;
+    }
+    .drop-zone:hover, .drop-zone.drag-over { border-color: var(--accent); color: var(--accent); }
+    .drop-zone .drop-icon { font-size: 28px; margin-bottom: 8px; }
+    .drop-zone input[type=file] { display: none; }
+    .cv-textarea {
+      background: var(--surface2); border: 1px solid var(--border);
+      border-radius: var(--radius); color: var(--text);
+      font-family: var(--font-body); font-size: 12.5px;
+      padding: 12px; resize: vertical; min-height: 180px;
+      outline: none; transition: border-color .15s; width: 100%;
+    }
+    .cv-textarea:focus { border-color: var(--accent); }
+    .cv-status-bar {
+      font-size: 12px; color: var(--muted); padding: 8px 12px;
+      background: var(--surface2); border-radius: 8px;
+      display: flex; align-items: center; gap: 8px;
+    }
+    .cv-status-dot { width: 7px; height: 7px; border-radius: 50%; background: var(--muted); flex-shrink: 0; }
+    .cv-status-dot.loaded { background: var(--accent); box-shadow: 0 0 6px var(--accent); }
+    .modal-actions { display: flex; gap: 8px; justify-content: flex-end; }
+    .btn-cancel {
+      background: transparent; border: 1px solid var(--border2);
+      border-radius: 8px; color: var(--muted);
+      font-family: var(--font-body); font-size: 13px;
+      padding: 9px 18px; cursor: pointer; transition: all .15s;
+    }
+    .btn-cancel:hover { border-color: var(--border); color: var(--text); }
   </style>
 </head>
 <body>
@@ -643,6 +707,15 @@
         <button class="btn-primary" id="scrape-btn" onclick="triggerScrape()">🔍 Find Jobs</button>
         <button class="btn-ghost" onclick="triggerMatch()">✦ Score with AI</button>
       </div>
+    </div>
+
+
+    <div class="nav-section">
+      <div class="nav-label">Your CV</div>
+      <button class="nav-btn" id="cv-nav-btn" onclick="openCvModal()">
+        <span class="icon">📄</span> <span id="cv-nav-label">Upload CV</span>
+        <span class="nav-count" id="cv-nav-count">–</span>
+      </button>
     </div>
 
     <div class="sidebar-footer">
@@ -726,6 +799,49 @@
   </div>
 </div>
 
+
+<!-- ── CV Modal ── -->
+<div class="modal-backdrop" id="cv-modal-backdrop" onclick="closeCvModal(event)">
+  <div class="modal" onclick="event.stopPropagation()">
+    <div class="modal-title">Your CV</div>
+
+    <div id="cv-current-status" class="cv-status-bar">
+      <div class="cv-status-dot" id="cv-dot"></div>
+      <span id="cv-status-text">Checking…</span>
+    </div>
+
+    <div class="tab-row">
+      <button class="tab-btn active" id="tab-pdf-btn" onclick="switchTab('pdf')">Upload PDF</button>
+      <button class="tab-btn" id="tab-text-btn" onclick="switchTab('text')">Paste Text</button>
+    </div>
+
+    <!-- PDF tab -->
+    <div class="tab-panel active" id="tab-pdf">
+      <div class="drop-zone" id="drop-zone"
+           onclick="document.getElementById('pdf-file-input').click()"
+           ondragover="handleDragOver(event)"
+           ondragleave="handleDragLeave(event)"
+           ondrop="handleDrop(event)">
+        <input type="file" id="pdf-file-input" accept=".pdf" onchange="handleFileSelect(event)" />
+        <div class="drop-icon">📂</div>
+        <div id="drop-label">Drop your CV PDF here, or click to browse</div>
+        <div style="font-size:11px;margin-top:6px;color:var(--muted)">PDF files only</div>
+      </div>
+    </div>
+
+    <!-- Text tab -->
+    <div class="tab-panel" id="tab-text">
+      <textarea class="cv-textarea" id="cv-text-input"
+        placeholder="Paste your CV here — plain text works best. Include your skills, experience, and job preferences for the best match results."></textarea>
+    </div>
+
+    <div class="modal-actions">
+      <button class="btn-cancel" onclick="closeCvModal()">Cancel</button>
+      <button class="btn-primary" id="cv-save-btn" onclick="saveCV()" style="width:auto;padding:9px 24px;">Save CV</button>
+    </div>
+  </div>
+</div>
+
 <div class="toast" id="toast"></div>
 
 <script>
@@ -758,7 +874,6 @@
   async function fetchStats() {
     try {
       const r = await fetch(`${API}/stats`);
-      console.log('Stats response:', r);
       const d = await r.json();
       document.getElementById('stat-total').textContent   = d.total_jobs;
       document.getElementById('stat-scored').textContent  = d.scored_jobs;
@@ -1055,10 +1170,119 @@
     return String(str || '').replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;');
   }
 
+
+  // ── CV modal ─────────────────────────────────────────────────────────
+  let selectedPdfFile = null;
+  let activeTab = 'pdf';
+
+  async function fetchCvStatus() {
+    try {
+      const r = await fetch(`${API}/cv`);
+      const d = await r.json();
+      const dot = document.getElementById('cv-dot');
+      const txt = document.getElementById('cv-status-text');
+      const navCount = document.getElementById('cv-nav-count');
+      const navLabel = document.getElementById('cv-nav-label');
+      if (d.loaded) {
+        dot.classList.add('loaded');
+        txt.textContent = `${(d.chars/1000).toFixed(1)}k chars loaded — ${d.preview.slice(0,60)}…`;
+        navCount.textContent = `${(d.chars/1000).toFixed(1)}k`;
+        navLabel.textContent = 'CV loaded';
+        document.getElementById('cv-nav-btn').classList.add('active');
+      } else {
+        dot.classList.remove('loaded');
+        txt.textContent = 'No CV uploaded yet.';
+        navCount.textContent = '–';
+        navLabel.textContent = 'Upload CV';
+        document.getElementById('cv-nav-btn').classList.remove('active');
+      }
+    } catch {}
+  }
+
+  function openCvModal() {
+    document.getElementById('cv-modal-backdrop').classList.add('open');
+    fetchCvStatus();
+  }
+
+  function closeCvModal(e) {
+    if (!e || e.target === document.getElementById('cv-modal-backdrop')) {
+      document.getElementById('cv-modal-backdrop').classList.remove('open');
+    }
+  }
+
+  function switchTab(tab) {
+    activeTab = tab;
+    document.getElementById('tab-pdf').classList.toggle('active', tab === 'pdf');
+    document.getElementById('tab-text').classList.toggle('active', tab === 'text');
+    document.getElementById('tab-pdf-btn').classList.toggle('active', tab === 'pdf');
+    document.getElementById('tab-text-btn').classList.toggle('active', tab === 'text');
+  }
+
+  function handleDragOver(e) {
+    e.preventDefault();
+    document.getElementById('drop-zone').classList.add('drag-over');
+  }
+  function handleDragLeave() {
+    document.getElementById('drop-zone').classList.remove('drag-over');
+  }
+  function handleDrop(e) {
+    e.preventDefault();
+    document.getElementById('drop-zone').classList.remove('drag-over');
+    const file = e.dataTransfer.files[0];
+    if (file && file.name.endsWith('.pdf')) setSelectedFile(file);
+    else showToast('Please drop a PDF file', 'error');
+  }
+  function handleFileSelect(e) {
+    const file = e.target.files[0];
+    if (file) setSelectedFile(file);
+  }
+  function setSelectedFile(file) {
+    selectedPdfFile = file;
+    document.getElementById('drop-label').textContent = `✓ ${file.name} (${(file.size/1024).toFixed(0)} KB)`;
+    document.getElementById('drop-zone').style.borderColor = 'var(--accent)';
+    document.getElementById('drop-zone').style.color = 'var(--accent)';
+  }
+
+  async function saveCV() {
+    const btn = document.getElementById('cv-save-btn');
+    btn.disabled = true;
+    btn.textContent = 'Saving…';
+
+    try {
+      let resp;
+      if (activeTab === 'pdf') {
+        if (!selectedPdfFile) { showToast('Please select a PDF file first', 'error'); return; }
+        const form = new FormData();
+        form.append('file', selectedPdfFile);
+        resp = await fetch(`${API}/cv/pdf`, { method: 'POST', body: form });
+      } else {
+        const text = document.getElementById('cv-text-input').value.trim();
+        if (!text) { showToast('Please paste your CV text first', 'error'); return; }
+        const form = new FormData();
+        form.append('text', text);
+        resp = await fetch(`${API}/cv/text`, { method: 'POST', body: form });
+      }
+
+      const data = await resp.json();
+      if (!resp.ok) { showToast(data.detail || 'Upload failed', 'error'); return; }
+
+      showToast(data.message, 'success');
+      fetchCvStatus();
+      setTimeout(closeCvModal, 1200);
+    } catch(e) {
+      showToast('Could not reach API', 'error');
+    } finally {
+      btn.disabled = false;
+      btn.textContent = 'Save CV';
+    }
+  }
+
   // ── Init ─────────────────────────────────────────────────────────────
   fetchStats();
   fetchJobs();
+  fetchCvStatus();
   setInterval(fetchStats, 30000);
+  setInterval(fetchCvStatus, 60000);
 </script>
 </body>
 </html>

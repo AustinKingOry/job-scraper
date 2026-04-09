@@ -1,36 +1,79 @@
-# Paste your CV below. Plain text works best.
-# Delete these comment lines before saving.
-# The more detail you include, the better the AI matching.
+Austin King'ori Muthoni
+Senior Fullstack Software Engineer
++254112685851
+kingoriaustin01@gmail.com
+Nairobi, Kenya
+https://kingoriaustin.vercel.app
+Executive Summary
+Experienced Senior Fullstack Engineer passionate about crafting efficient and maintainable backend services 
+throughout the entire software development lifecycle. Skilled in collaborating with cross-functional teams to deliver 
+innovative solutions, leveraging modern frameworks and CI/CD practices to drive project success.
+Professional Experience
+Founder & CTO / Senior Backend Engineer
+April 2025 - Present
+KaziKit
+Nairobi, Kenya
+• Led the technical vision and backend architecture for an AI-powered career platform serving job seekers across Africa.
+• Designed and implemented scalable APIs and core data models to handle resumes, job applications, and user profiles. 
+• Built applicant-centered ATS service, providing actionable insights to help users optimize applications. 
+• Developed resume and cover letter creation tools and application tracking workflows, enabling users to manage their job search 
+end-to-end.
+• Integrated Paystack for secure payment processing, supporting platform monetization with transactional safety and seamless UX. 
+• Ensured high performance, security, and reliability of backend systems while translating product requirements into production-ready 
+services. 
+• Implemented real-time processing pipelines for CV evaluation and application tracking to improve system responsiveness and user 
+engagement.
+CTO & Software Engineer
+October 2023 - Present
+Campoprime Labs
+Nairobi, Kenya
+• Developed a microservices architecture that improved system modularity and reduced dependencies between components. 
+• Developed a RESTful API that connected the application to the company's existing systems, resulting in a huge reduction in data 
+processing time.
+• Coded backend services using Django. Lead the development of the front-end system using technologies including React.js, 
+Supabase, GCC and different APIs.
+• Wrote and defined clean codes to achieve functional and sustainable web applications. 
+• Troubleshot and debugged software to identify and rectify errors, minimising work disruptions and down time.
+Full Stack Web Developer
+July 2023 - November 2023
+Hyddroo Harvest
+Nairobi, Kenya
+• Demonstrated proficiency in Django framework for backend development. Worked on various web development projects with a 
+focus on backend technologies.
 
-FULL NAME
-Job Title / Headline (e.g. Senior Software Engineer | Python & Django)
-Location: Nairobi, Kenya
-Email: you@email.com | Phone: +254 ...
 
-SUMMARY
-2-3 sentences about who you are and what you're looking for.
-
-SKILLS
-Languages   : Python, JavaScript, SQL, ...
-Frameworks  : Django, FastAPI, React, ...
-Tools       : Docker, Git, AWS, ...
-Soft skills : Team leadership, Agile, ...
-
-EXPERIENCE
-
-Job Title — Company Name (Month Year – Month Year)
-- Key achievement or responsibility
-- Key achievement or responsibility
-
-Job Title — Company Name (Month Year – Month Year)
-- Key achievement or responsibility
-
-EDUCATION
-
-Degree, Field — University Name (Year)
-
-PREFERENCES
-- Open to: Full-time, Contract, Remote
-- Preferred industries: Fintech, Health Tech, ...
-- Salary expectation: KES X – Y per month
-- NOT interested in: ...
+• Refined and upgraded existing software to continuously improve performance. -Infused software components and third-party 
+programmes to define accessibility and functionality.
+• Tested software solutions following standardised procedures, collating results to formulate actionable insights.
+• Built a secure authentication system and user management functionality that met the company's security and privacy requirements.
+• Developed an API that allowed data to be accessed and manipulated from multiple sources, resulting in increased efficiency and 
+flexibility
+Software Developer Intern
+January 2022 - November 2022
+Bingwa Afya Hospital
+Maai Mahiu, Kenya
+• Assisted in all software development project aspects, such as planning, design and building.
+• Learned new skills, testing techniques and troubleshooting best practices. 
+• Coded prototypes of new technologies and features for potential integration into future software. 
+• Tested code for bugs or technical issues, debugging to fix errors and boost performance. 
+• Learnt new technologies and systems through extensive research and training to understand software functionality. 
+• Aided development teams with building and maintaining systems powering devices and networks by testing application features, 
+stability and security.
+Education
+Diploma In Information And Communication Technol-
+ogy
+The Kaiboi National Polytechnic
+February 2021 - December 2023, Nandi, Kenya
+Certifications
+Founder Academy (Entrepreneurship & Startups)
+ALX Academy • June 2024
+Areas of Expertise
+Node JS
+Javascript
+Backend Architecture & API Design
+Database Design & Management
+Scalable & Reliable System Development
+Python & Django (or similar frameworks)
+Data Processing & Real-Time Workflows
+Payment & Transaction Integration
+Security & Compliance

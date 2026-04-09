@@ -24,7 +24,7 @@ load_dotenv()
 
 genai.configure(api_key=os.getenv("GEMINI_API_KEY"))
 
-MODEL = "gemini-2.5-pro"
+MODEL = "gemini-2.5-flash"
 
 SYSTEM_PROMPT = """You are a career coach and expert recruiter.
 You receive a candidate's CV and a job listing, and your job is to:

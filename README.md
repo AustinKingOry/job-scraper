@@ -65,3 +65,7 @@ jobs = run_selected(
 - **Phase 3**: Add Claude API AI matching to score each job against your CV.
 - **Phase 4**: Add a React frontend dashboard.
 - **Phase 5**: Add APScheduler for automatic scheduled scraping.
+
+
+# Restart uvicorn to pick up the change
+uvicorn main:app --reload
